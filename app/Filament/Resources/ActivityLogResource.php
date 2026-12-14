@@ -3,7 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ActivityLogResource\Pages;
-use App\Models\ActivityLog;
+use App\Models\Muhafadzoh\ActivityLog;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
