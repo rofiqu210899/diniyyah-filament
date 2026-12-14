@@ -2,11 +2,11 @@
 
 namespace App\Exports;
 
-use App\Models\Mustahiq;
-use App\Models\bukuinduk;
-use App\Models\DataHafalan;
-use App\Models\HafalanSantri;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\Mustahiq;
+use App\Models\Muhafadzoh\bukuinduk;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class RekapMustahiqExport implements WithMultipleSheets
