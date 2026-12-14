@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Carbon;
 
