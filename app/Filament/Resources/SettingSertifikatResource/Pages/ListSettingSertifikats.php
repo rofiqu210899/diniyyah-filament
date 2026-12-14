@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\SettingSertifikatResource\Pages;
 
 use App\Filament\Resources\SettingSertifikatResource;
-use App\Models\SettingSertifikat;
+use App\Models\Muhafadzoh\SettingSertifikat;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
