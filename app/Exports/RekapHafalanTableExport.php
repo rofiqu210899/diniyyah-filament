@@ -29,7 +29,7 @@ class RekapHafalanTableExport implements FromView, WithTitle, ShouldAutoSize
 
     public function view(): View
     {
-        return view('exports.rekap-hafalan-table', [
+        return view('muhafadzoh.exports.rekap-hafalan-table', [
             'hasilRekap' => $this->hasilRekap,
             'headerHafalan' => $this->headerHafalan,
             'filterLabel' => $this->filterLabel,
