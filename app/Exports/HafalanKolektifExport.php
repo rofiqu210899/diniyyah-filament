@@ -2,8 +2,8 @@
 
 namespace App\Exports;
 
-use App\Models\HafalanSantri;
-use App\Models\Mustahiq;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\Mustahiq;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
