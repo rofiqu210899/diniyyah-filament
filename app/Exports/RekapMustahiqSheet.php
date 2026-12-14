@@ -70,7 +70,7 @@ class RekapMustahiqSheet implements FromView, WithTitle, ShouldAutoSize
         $madinLabel = $this->mustahiq->madin?->madin ?? '-';
         $filterLabel = "Kelas {$this->mustahiq->mkls}{$this->mustahiq->mbag} {$madinLabel} {$jkLabel} | Mustahiq: {$this->mustahiq->nama_mustahiq}";
 
-        return view('exports.rekap-mustahiq-sheet', [
+        return view('muhafadzoh.exports.rekap-mustahiq-sheet', [
             'hasilRekap' => $hasilRekap,
             'headerHafalan' => $headerHafalan,
             'filterLabel' => $filterLabel,
