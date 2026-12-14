@@ -150,7 +150,7 @@
             letter-spacing: 0.5px;
         }
 
-      /* Birodata */
+        /* 2. Biodata Table */
         .biodata-section {
             margin-top: 4px;
             margin-bottom: 16px;
@@ -208,18 +208,18 @@
         .photo-box-wrap {
             position: absolute;
             left: 200px;
-            top: 15px;
+            top: 6px;
         }
 
         .photo-box {
-            width: 27mm;
-            height: 37mm;
+            width: 30mm;
+            height: 40mm;
             border: 1px solid #000000;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 9pt;
+            font-size: 10pt;
             color: #333333;
             line-height: 1.3;
         }
@@ -253,36 +253,16 @@
             justify-content: center;
         }
 
-        .ttd-spacer-kabid {
-            height: 82px;
-        }
-
         .ttd-signature-img {
             max-height: 48px;
             max-width: 140px;
             object-fit: contain;
         }
 
-        .ttd-signature-kabid {
-            max-height: 82px !important;
-            max-width: 250px !important;
-            height: 80px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .ttd-signature-pkm {
-            height: 95px;
-            max-height: 100px !important;
-            max-width: 180px !important;
-            width: auto;
-            object-fit: contain;
-            z-index: 2;
-        }
-
         .ttd-nama {
             font-weight: bold;
             text-transform: uppercase;
+    
         }
 
         /* 4. Bottom Section: Mengetahui & 2 Signers */
@@ -295,7 +275,6 @@
             text-align: center;
             font-size: 11pt;
             margin-bottom: 12px;
-            transform: translateX(25px);
         }
 
         .bottom-signers-table {
@@ -309,7 +288,7 @@
             text-align: center;
             vertical-align: top;
             font-size: {{ $setting->font_size_footer ?? 11 }}pt;
-            padding: 0 10px;
+            padding: 0 0px;
         }
 
         .stempel-overlay {
@@ -349,7 +328,7 @@
 </head>
 <body>
 
-   
+    <!-- Screen Toolbar -->
     <div class="no-print-toolbar">
         <div class="toolbar-title">
             <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -371,71 +350,40 @@
                 $mustahiq = $item['mustahiq'];
                 $tahunAjaranNama = $item['tahun_ajaran_nama'];
                 
-                // Format Tempat / Tgl Lahir (Panjang & Capitalize Each Word)
-                $tempatLahir = $santri->tl ? ucwords(strtolower(trim($santri->tl))) : '';
-                $bulanIndo = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
-                $namaBulan = $bulanIndo[(int) $santri->bln] ?? $santri->bln;
-
+                // Format Tempat / Tgl Lahir
                 $ttlFormatted = '-';
-                if ($tempatLahir && $santri->tlhr && $namaBulan && $santri->th) {
-                    $ttlFormatted = "{$tempatLahir}, {$santri->tlhr} {$namaBulan} {$santri->th}";
-                } elseif ($tempatLahir) {
-                    $ttlFormatted = $tempatLahir;
+                if ($santri->tl && $santri->tlhr && $santri->bln && $santri->th) {
+                    $ttlFormatted = "{$santri->tl}, {$santri->tlhr}/{$santri->bln}/{$santri->th}";
+                } elseif ($santri->tl) {
+                    $ttlFormatted = $santri->tl;
                 }
 
-                // Format Nama Orang Tua (Uppercase)
-                $namaOrangTua = $santri->nayah ? strtoupper(trim($santri->nayah)) : '-';
-
-                // Format Alamat (Capitalize Each Word)
+                // Format Alamat
                 $alamatParts = array_filter([
-                    $santri->Funkelurahan?->nama_kel ? ucwords(strtolower(trim($santri->Funkelurahan->nama_kel))) : null,
-                    $santri->Funkecamatan?->nama_kec ? ucwords(strtolower(trim($santri->Funkecamatan->nama_kec))) : null,
-                    $santri->Funkabupaten?->nama_kabkot ? ucwords(strtolower(trim(str_ireplace(['KABUPATEN ', 'KOTA '], '', $santri->Funkabupaten->nama_kabkot)))) : null,
-                    $santri->Funprovinsi?->nama_prov ? (strtoupper(trim($santri->Funprovinsi->nama_prov)) === 'JAWA TIMUR' ? 'Jatim' : ucwords(strtolower(trim($santri->Funprovinsi->nama_prov)))) : null,
+                    $santri->Funkelurahan?->nama_kel,
+                    $santri->Funkecamatan?->nama_kec,
+                    $santri->Funkabupaten?->nama_kabkot ? str_replace(['KABUPATEN ', 'KOTA '], '', $santri->Funkabupaten->nama_kabkot) : null,
+                    $santri->Funprovinsi?->nama_prov ? str_replace('JAWA TIMUR', 'Jatim', $santri->Funprovinsi->nama_prov) : null,
                 ]);
                 $alamatFormatted = !empty($alamatParts) ? implode(', ', $alamatParts) : '-';
 
-                $mkls = $item['mkls'] ?? $santri->mkls;
-                $tkt = $item['tkt'] ?? $santri->tkt;
-                $mbag = $item['mbag'] ?? $santri->mbag;
-                $jenjangNama = $item['jenjang_nama'] ?? ($santri->madin?->madin ?? '');
-
                 // Format Kelas
-                $kelasDiniyyah = trim("{$mkls} {$mbag} {$jenjangNama}");
+                $kelasDiniyyah = trim("{$santri->mkls} {$santri->mbag} {$santri->madin?->madin}");
 
-                // Format Mustahiq (Capitalize Each Word)
-                $mustahiqFormatted = $mustahiq ? ucwords(strtolower(trim($mustahiq))) : '-';
+                // Mustahiq / qoh label
+                $isPutri = (int)$santri->jk === 2;
+                $mustahiqLabel = $isPutri ? 'Mustahiqqoh' : 'Mustahiq';
 
-                // Atas Prestasinya: Ambil HANYA hafalan yang telah diselesaikan (tuntas) oleh santri & Capitalize Each Word
-                $currentTaId = $item['tahun_ajaran_id'] ?? ($tahunAjaranId ?? \App\Models\TahunAjaran::getAktif()?->id);
-
-                $targetHafalanList = \App\Models\DataHafalan::whereIn('id', function ($sub) use ($santri, $currentTaId, $tkt, $mkls) {
-                    $sub->select('data_hafalan_id')
-                        ->from('hafalan_santris')
-                        ->where('santri_id', $santri->id)
-                        ->where('tahun_ajaran_id', $currentTaId)
-                        ->where('tkt', $tkt)
-                        ->where('mkls', $mkls);
-                })
-                ->orderByRaw("FIELD(kriteria, 'Wajib', 'Sunnah', 'Wisuda') ASC")
-                ->orderBy('nama_hafalan', 'asc')
-                ->pluck('nama_hafalan')
-                ->implode(', ');
-
-                // Fallback jika belum ada data setoran (misal saat pratinjau desain setting dengan dummy santri)
-                if (empty($targetHafalanList)) {
-                    $targetHafalanList = \App\Models\DataHafalan::where('mkls', $mkls)
-                        ->where('tkt', $tkt)
-                        ->orderByRaw("FIELD(kriteria, 'Wajib', 'Sunnah', 'Wisuda') ASC")
-                        ->orderBy('nama_hafalan', 'asc')
-                        ->pluck('nama_hafalan')
-                        ->implode(', ');
-                }
+                // Atas Prestasinya
+                $targetHafalanList = \App\Models\Muhafadzoh\DataHafalan::where('mkls', $santri->mkls)
+                    ->where('tkt', $santri->tkt)
+                    ->pluck('nama_hafalan')
+                    ->implode(', ');
                 
                 $prestasiText = $setting->atas_prestasinya ?: 'Hafal [hafalan]';
                 $prestasiText = str_replace(
                     ['[hafalan]', '[kelas]', '[jenjang]', '[tahun_ajaran]'],
-                    [$targetHafalanList ?: 'Hafalan Target', $kelasDiniyyah, $jenjangNama, $tahunAjaranNama],
+                    [$targetHafalanList ?: 'Seluruh Target Wajib & Sunnah', $kelasDiniyyah, $santri->madin?->madin ?? '', $tahunAjaranNama],
                     $prestasiText
                 );
                 $prestasiFormatted = ucwords(strtolower(trim($prestasiText)));
@@ -444,8 +392,8 @@
                 $nomorSurat = $setting->formatNomorSertifikat($index, [
                     '[nis]' => $santri->noin,
                     '[nama]' => $santri->nm,
-                    '[kelas]' => $mkls,
-                    '[jenjang]' => $jenjangNama,
+                    '[kelas]' => $santri->mkls,
+                    '[jenjang]' => $santri->madin?->madin ?? '',
                     '[tahun_ajaran]' => $tahunAjaranNama,
                 ]);
 
@@ -486,7 +434,7 @@
                             <tr>
                                 <td class="col-label">Nama Orang Tua</td>
                                 <td class="col-sep">:</td>
-                                <td class="col-val val-orangtua">{{ $namaOrangTua }}</td>
+                                <td class="col-val val-orangtua">{{ $santri->nayah ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <td class="col-label">Alamat</td>
@@ -501,12 +449,12 @@
                             <tr>
                                 <td class="col-label">Mustahiq/qoh</td>
                                 <td class="col-sep">:</td>
-                                <td class="col-val">{{ $mustahiqFormatted }}</td>
+                                <td class="col-val">{{ $mustahiq }}</td>
                             </tr>
                             <tr>
                                 <td class="col-label">Atas Prestasinya</td>
                                 <td class="col-sep">:</td>
-                                <td class="col-val">{{ $prestasiFormatted }}</td>
+                                <td class="col-val">{{ $prestasiText }}</td>
                             </tr>
                         </table>
                     </div>
@@ -530,7 +478,7 @@
                                 
                                 <div class="ttd-spacer">
                                     @if($setting->ttd_1_image_path)
-                                        <img src="{{ asset('storage/' . $setting->ttd_1_image_path) }}" class="ttd-signature-img ttd-signature-pkm" alt="TTD">
+                                        <img src="{{ asset('storage/' . $setting->ttd_1_image_path) }}" class="ttd-signature-img" alt="TTD">
                                     @endif
                                 </div>
                                 
@@ -552,9 +500,9 @@
                                 <td class="signer-col">
                                     @if($setting->show_ttd_2 ?? true)
                                         <div class="ttd-jabatan">{{ $setting->ttd_2_jabatan ?? 'Kabid. Pendidikan dan Pengajaran' }}</div>
-                                        <div class="ttd-spacer ttd-spacer-kabid">
+                                        <div class="ttd-spacer">
                                             @if($setting->ttd_2_image_path)
-                                                <img src="{{ asset('storage/' . $setting->ttd_2_image_path) }}" class="ttd-signature-img ttd-signature-kabid" alt="TTD">
+                                                <img src="{{ asset('storage/' . $setting->ttd_2_image_path) }}" class="ttd-signature-img" alt="TTD">
                                             @endif
                                         </div>
                                         <div class="ttd-nama">{{ $setting->ttd_2_nama ?? 'DR. KH. ABDUL KHOLIQ SYAFA\'AT, MA.' }}</div>
