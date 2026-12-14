@@ -1,12 +1,36 @@
 <?php
+namespace App\Http\Controllers\Muhafadzoh;
 
-namespace App\Http\Controllers;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB as EDB;
+use Spatie\Permission\Models\Permission;
+use Exception;
+use DB;
+use WhereClause;
+use Auth;
 
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Routing\Controller as BaseController;
+class MhfdController extends Controller{
+    /* public function home(){
+        return view('muhafadzoh.mhfd_dashboard');
+    } */
+    public function home(Request $request){
+        if ($request->header('HX-Request')) {
+            return view('muhafadzoh.mhfd_dashboard');
+        }
 
-class Controller extends BaseController
-{
-    use AuthorizesRequests, ValidatesRequests;
+        // full layout
+        return view('muhafadzoh.mhfd_layout')
+            ->with('title', 'Dashboard')
+            ->with('content', view('muhafadzoh.mhfd_dashboard'));
+    }
+
+    public function profile(Request $request){
+        if ($request->header('HX-Request')) {
+            return view('muhafadzoh.pages.profile');
+        }
+        return view('muhafadzoh.mhfd_layout')
+            ->with('title', 'Profile')
+            ->with('content', view('muhafadzoh.pages.profile'));
+    }
 }
