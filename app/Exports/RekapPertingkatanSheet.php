@@ -2,11 +2,11 @@
 
 namespace App\Exports;
 
-use App\Models\Mustahiq;
-use App\Models\DataHafalan;
-use App\Models\HafalanSantri;
-use App\Models\bukuinduk;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\Mustahiq;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\bukuinduk;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -200,6 +200,6 @@ class RekapPertingkatanSheet implements FromView, WithTitle, ShouldAutoSize
 
     public function view(): View
     {
-        return view('exports.rekap-pertingkatan', $this->getData());
+        return view('muhafadzoh.exports.rekap-pertingkatan', $this->getData());
     }
 }
