@@ -4,9 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\MustahiqResource\Pages;
 use App\Filament\Resources\MustahiqResource\RelationManagers;
-use App\Models\Madin;
-use App\Models\Mustahiq;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\Madin;
+use App\Models\Muhafadzoh\Mustahiq;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
