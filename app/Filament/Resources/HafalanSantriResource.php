@@ -3,9 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\HafalanSantriResource\Pages;
-use App\Models\HafalanSantri;
-use App\Models\Madin;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\Madin;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -105,7 +105,7 @@ class HafalanSantriResource extends Resource
                         static $mustahiqCache = [];
                         $key = "{$record->mkls}_{$record->santri?->mbag}_{$record->tkt}_{$record->santri?->jk}_{$record->tahun_ajaran_id}";
                         if (!array_key_exists($key, $mustahiqCache)) {
-                            $mustahiq = \App\Models\Mustahiq::where('mkls', $record->mkls)
+                            $mustahiq = \App\Models\Muhafadzoh\Mustahiq::where('mkls', $record->mkls)
                                 ->where('mbag', $record->santri?->mbag)
                                 ->where('tkt', $record->tkt)
                                 ->where('jk', $record->santri?->jk)
