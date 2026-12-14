@@ -2,14 +2,14 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\bukuinduk;
-use App\Models\DataHafalan;
-use App\Models\HafalanSantri;
-use App\Models\jurusan;
-use App\Models\kelas;
-use App\Models\Madin;
-use App\Models\TahunAjaran;
-use App\Models\unit;
+use App\Models\Muhafadzoh\bukuinduk;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\jurusan;
+use App\Models\Muhafadzoh\kelas;
+use App\Models\Muhafadzoh\Madin;
+use App\Models\Muhafadzoh\TahunAjaran;
+use App\Models\Muhafadzoh\unit;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -29,12 +29,12 @@ class RekapHafalan extends Page implements HasForms
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
     protected static ?string $navigationLabel = 'Hafalan';
     protected static ?string $title = 'Rekapitulasi Hafalan';
-    protected static string $view = 'filament.pages.rekap-hafalan';
+    protected static string $view = 'muhafadzoh.filament.pages.rekap-hafalan';
     protected static ?string $navigationGroup = 'Laporan';
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->hasAnyRole(['admin', 'inputer']) ?? false;
+        return auth()->user()?->hasAnyRole(['admin', 'inputer', 'unit']) ?? false;
     }
 
     public ?array $data = [];
@@ -280,6 +280,7 @@ class RekapHafalan extends Page implements HasForms
         $kelasId = $this->data['kelas_id'] ?? null;
         $jurusanId = $this->data['jurusan_id'] ?? null;
         $bagian = $this->data['bagian'] ?? null;
+        //$jk = $this->data['jk'] ?? null;
 
         if (!$unitId || !$kelasId) {
             Notification::make()
@@ -318,7 +319,7 @@ class RekapHafalan extends Page implements HasForms
             ->get();
 
         
-        $santriDariHafalan = bukuinduk::with(['Funkelas', 'unitSekolah'])->whereIn('id', $santriIdsFromHafalan)->get();
+        $santriDariHafalan = bukuinduk::with(['Funkelas', 'unitSekolah'])->whereIn('id', $santriIdsFromHafalan)/*->where('jk', $jk)*/->get();
 
         
         if ($jurusanId) {
@@ -394,9 +395,7 @@ class RekapHafalan extends Page implements HasForms
             ->pluck('santri_id')
             ->toArray();
 
-        $santriDariHafalan = bukuinduk::with(['Funkelas', 'unitSekolah'])->whereIn('id', $santriIdsFromHafalan)
-        ->where('jk', $jk)
-        ->get();
+        $santriDariHafalan = bukuinduk::with(['Funkelas', 'unitSekolah'])->whereIn('id', $santriIdsFromHafalan)->where('jk', $jk)->get();
 
         
         $semuaSantri = $santriDariBukuinduk->merge($santriDariHafalan)->unique('id')->sortBy('nm');
