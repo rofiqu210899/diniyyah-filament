@@ -1,19 +1,22 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Muhafadzoh;
 
-use App\Models\bukuinduk;
-use App\Models\DataHafalan;
-use App\Models\HafalanSantri;
-use App\Models\Mustahiq;
-use App\Models\SettingSertifikat;
-use App\Models\TahunAjaran;
+use App\Http\Controllers\Controller;
+use App\Models\Muhafadzoh\bukuinduk;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\Mustahiq;
+use App\Models\Muhafadzoh\SettingSertifikat;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class SertifikatController extends Controller
 {
-//    function untuk cetak sertifikat siji siji
+    /**
+     * Cetak Sertifikat Satuan
+     */
     public function printSingle(Request $request, int $santriId)
     {
         $santri = bukuinduk::with(['madin', 'unitSekolah', 'Funkelurahan', 'Funkecamatan', 'Funkabupaten', 'Funprovinsi'])
@@ -29,19 +32,9 @@ class SertifikatController extends Controller
             $setting = SettingSertifikat::getAktifSetting();
         }
 
-        // Ambil snapshot historis dari hafalan_santris untuk tahun ajaran ini
-        $snapshot = HafalanSantri::where('santri_id', $santri->id)
-            ->where('tahun_ajaran_id', $tahunAjaranId)
-            ->with('jenjang')
-            ->first();
-
-        $mkls = $snapshot?->mkls ?? $santri->mkls;
-        $tkt = $snapshot?->tkt ?? $santri->tkt;
-        $jenjangNama = $snapshot?->jenjang?->madin ?? $santri->madin?->madin;
-
-        $mustahiq = Mustahiq::where('mkls', $mkls)
+        $mustahiq = Mustahiq::where('mkls', $santri->mkls)
             ->where('mbag', $santri->mbag)
-            ->where('tkt', $tkt)
+            ->where('tkt', $santri->tkt)
             ->where('jk', $santri->jk)
             ->where('tahun_ajaran_id', $tahunAjaranId)
             ->value('nama_mustahiq') ?? '-';
@@ -51,11 +44,6 @@ class SertifikatController extends Controller
                 'santri' => $santri,
                 'mustahiq' => $mustahiq,
                 'tahun_ajaran_nama' => $tahunAjaranNama,
-                'tahun_ajaran_id' => $tahunAjaranId,
-                'mkls' => $mkls,
-                'tkt' => $tkt,
-                'mbag' => $santri->mbag,
-                'jenjang_nama' => $jenjangNama,
             ]
         ];
 
@@ -64,18 +52,19 @@ class SertifikatController extends Controller
 
         $pageTitle = 'Sertifikat - ' . $santri->nm;
 
-        return view('sertifikat.print', compact(
+        return view('muhafadzoh.sertifikat.print', compact(
             'students',
             'setting',
             'paperWidthMm',
             'paperHeightMm',
             'cssPaperSize',
-            'pageTitle',
-            'tahunAjaranId'
+            'pageTitle'
         ));
     }
 
-    // function gae nyetak kolektif
+    /**
+     * Cetak Sertifikat Kolektif
+     */
     public function printCollective(Request $request)
     {
         $tahunAjaranId = (int) $request->input('tahun_ajaran_id', TahunAjaran::getAktif()?->id);
@@ -102,40 +91,10 @@ class SertifikatController extends Controller
             $query->whereIn('id', $ids);
         } else {
             if (!empty($tkt)) {
-                $query->where(function ($q) use ($tkt, $tahunAjaranId) {
-                    $q->whereExists(function ($sub) use ($tkt, $tahunAjaranId) {
-                        $sub->selectRaw(1)
-                            ->from('hafalan_santris')
-                            ->whereColumn('santri_id', 'bukuinduk.id')
-                            ->where('tahun_ajaran_id', $tahunAjaranId)
-                            ->where('tkt', $tkt);
-                    })->orWhere(function ($fallback) use ($tkt, $tahunAjaranId) {
-                        $fallback->whereNotExists(function ($sub) use ($tahunAjaranId) {
-                            $sub->selectRaw(1)
-                                ->from('hafalan_santris')
-                                ->whereColumn('santri_id', 'bukuinduk.id')
-                                ->where('tahun_ajaran_id', $tahunAjaranId);
-                        })->where('tkt', $tkt);
-                    });
-                });
+                $query->where('tkt', $tkt);
             }
             if (!empty($mkls)) {
-                $query->where(function ($q) use ($mkls, $tahunAjaranId) {
-                    $q->whereExists(function ($sub) use ($mkls, $tahunAjaranId) {
-                        $sub->selectRaw(1)
-                            ->from('hafalan_santris')
-                            ->whereColumn('santri_id', 'bukuinduk.id')
-                            ->where('tahun_ajaran_id', $tahunAjaranId)
-                            ->where('mkls', $mkls);
-                    })->orWhere(function ($fallback) use ($mkls, $tahunAjaranId) {
-                        $fallback->whereNotExists(function ($sub) use ($tahunAjaranId) {
-                            $sub->selectRaw(1)
-                                ->from('hafalan_santris')
-                                ->whereColumn('santri_id', 'bukuinduk.id')
-                                ->where('tahun_ajaran_id', $tahunAjaranId);
-                        })->where('mkls', $mkls);
-                    });
-                });
+                $query->where('mkls', $mkls);
             }
             if (!empty($mbag)) {
                 $query->where('mbag', $mbag);
@@ -154,16 +113,7 @@ class SertifikatController extends Controller
         foreach ($rawStudents as $santri) {
             // Cek kriteria tuntas
             if ($this->isSantriTuntas($santri, $tahunAjaranId)) {
-                $snapshot = HafalanSantri::where('santri_id', $santri->id)
-                    ->where('tahun_ajaran_id', $tahunAjaranId)
-                    ->with('jenjang')
-                    ->first();
-
-                $mkls = $snapshot?->mkls ?? $santri->mkls;
-                $tkt = $snapshot?->tkt ?? $santri->tkt;
-                $jenjangNama = $snapshot?->jenjang?->madin ?? $santri->madin?->madin;
-
-                $cacheKey = "{$mkls}_{$santri->mbag}_{$tkt}_{$santri->jk}_{$tahunAjaranId}";
+                $cacheKey = "{$santri->mkls}_{$santri->mbag}_{$santri->tkt}_{$santri->jk}_{$tahunAjaranId}";
                 if (!isset($mustahiqCache[$cacheKey])) {
                     $mustahiqCache[$cacheKey] = Mustahiq::where('mkls', $mkls)
                         ->where('mbag', $santri->mbag)
@@ -177,11 +127,6 @@ class SertifikatController extends Controller
                     'santri' => $santri,
                     'mustahiq' => $mustahiqCache[$cacheKey],
                     'tahun_ajaran_nama' => $tahunAjaranNama,
-                    'tahun_ajaran_id' => $tahunAjaranId,
-                    'mkls' => $mkls,
-                    'tkt' => $tkt,
-                    'mbag' => $santri->mbag,
-                    'jenjang_nama' => $jenjangNama,
                 ];
             }
         }
@@ -194,18 +139,19 @@ class SertifikatController extends Controller
         $cssPaperSize = $setting->getCssPaperSize();
         $pageTitle = 'Cetak Sertifikat Kolektif - ' . count($students) . ' Santri';
 
-        return view('sertifikat.print', compact(
+        return view('muhafadzoh.sertifikat.print', compact(
             'students',
             'setting',
             'paperWidthMm',
             'paperHeightMm',
             'cssPaperSize',
-            'pageTitle',
-            'tahunAjaranId'
+            'pageTitle'
         ));
     }
 
-    // freview sertifikat
+    /**
+     * Pratinjau Desain Pengaturan Sertifikat
+     */
     public function previewSetting(Request $request, int $settingId)
     {
         $setting = SettingSertifikat::findOrFail($settingId);
@@ -213,7 +159,7 @@ class SertifikatController extends Controller
         $tahunAjaran = TahunAjaran::find($tahunAjaranId);
         $tahunAjaranNama = $tahunAjaran ? $tahunAjaran->nama_tahun_ajaran : (date('Y') . '/' . (date('Y') + 1));
 
-       
+        // Buat mock/dummy santri jika database kosong, atau ambil santri contoh
         $sampleSantri = bukuinduk::with(['madin', 'unitSekolah', 'Funkelurahan', 'Funkecamatan', 'Funkabupaten', 'Funprovinsi'])->first();
 
         if (!$sampleSantri) {
@@ -232,11 +178,6 @@ class SertifikatController extends Controller
                 'santri' => $sampleSantri,
                 'mustahiq' => 'Ust. M. Ridwan, S.Pd',
                 'tahun_ajaran_nama' => $tahunAjaranNama,
-                'tahun_ajaran_id' => $tahunAjaranId,
-                'mkls' => $sampleSantri->mkls,
-                'tkt' => $sampleSantri->tkt,
-                'mbag' => $sampleSantri->mbag,
-                'jenjang_nama' => $sampleSantri->madin?->madin ?? 'ULA',
             ]
         ];
 
@@ -244,38 +185,32 @@ class SertifikatController extends Controller
         $cssPaperSize = $setting->getCssPaperSize();
         $pageTitle = 'Pratinjau Desain: ' . $setting->nama_setting;
 
-        return view('sertifikat.print', compact(
+        return view('muhafadzoh.sertifikat.print', compact(
             'students',
             'setting',
             'paperWidthMm',
             'paperHeightMm',
             'cssPaperSize',
-            'pageTitle',
-            'tahunAjaranId'
+            'pageTitle'
         ));
     }
 
+    /**
+     * Helper evaluasi apakah santri tuntas Wajib & Sunnah
+     */
     public static function isSantriTuntas(bukuinduk $santri, ?int $tahunAjaranId = null): bool
     {
         $taId = $tahunAjaranId ?: TahunAjaran::getAktif()?->id;
         if (!$taId) return false;
 
-        // Ambil snapshot mkls & tkt dari hafalan_santris untuk tahun ajaran ini
-        $snapshot = HafalanSantri::where('santri_id', $santri->id)
-            ->where('tahun_ajaran_id', $taId)
-            ->first();
-
-        $mkls = $snapshot?->mkls ?? $santri->mkls;
-        $tkt = $snapshot?->tkt ?? $santri->tkt;
-
-        // Cek target hafalan kelas santri pada snapshot tersebut
-        $targetWajibCount = DataHafalan::where('tkt', $tkt)
-            ->where('mkls', $mkls)
+        // Cek target hafalan kelas santri
+        $targetWajibCount = DataHafalan::where('tkt', $santri->tkt)
+            ->where('mkls', $santri->mkls)
             ->where('kriteria', 'Wajib')
             ->count();
 
-        $targetSunnahCount = DataHafalan::where('tkt', $tkt)
-            ->where('mkls', $mkls)
+        $targetSunnahCount = DataHafalan::where('tkt', $santri->tkt)
+            ->where('mkls', $santri->mkls)
             ->where('kriteria', 'Sunnah')
             ->count();
 
@@ -287,8 +222,8 @@ class SertifikatController extends Controller
         // Cek hafalan yang diselesaikan santri di tahun ajaran ini
         $hafalanSantriIds = HafalanSantri::where('santri_id', $santri->id)
             ->where('tahun_ajaran_id', $taId)
-            ->where('tkt', $tkt)
-            ->where('mkls', $mkls)
+            ->where('tkt', $santri->tkt)
+            ->where('mkls', $santri->mkls)
             ->pluck('data_hafalan_id')
             ->toArray();
 
@@ -307,13 +242,13 @@ class SertifikatController extends Controller
             }
         }
 
-        // Hitung sunnah yang diselesaikan (minimal 1 selesai)
+        // Hitung sunnah yang diselesaikan
         $completedSunnahCount = 0;
         if ($targetSunnahCount > 0) {
             $completedSunnahCount = DataHafalan::whereIn('id', $hafalanSantriIds)
                 ->where('kriteria', 'Sunnah')
                 ->count();
-            if ($completedSunnahCount < 1) {
+            if ($completedSunnahCount < $targetSunnahCount) {
                 return false;
             }
         }
