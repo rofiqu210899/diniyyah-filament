@@ -2,19 +2,19 @@
 
 namespace App\Policies;
 
-use App\Models\User;
-use App\Models\SantriTuntas;
+use App\Models\Muhafadzoh\User;
+use App\Models\Muhafadzoh\SantriTuntas;
 
 class SantriTuntasPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'inputer']);
+        return $user->hasAnyRole(['admin', 'inputer'], 'mhfd');
     }
 
     public function view(User $user, SantriTuntas $model): bool
     {
-        return $user->hasAnyRole(['admin', 'inputer']);
+        return $user->hasAnyRole(['admin', 'inputer'], 'mhfd');
     }
 
     public function create(User $user): bool
