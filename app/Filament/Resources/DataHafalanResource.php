@@ -3,8 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DataHafalanResource\Pages;
-use App\Models\DataHafalan;
-use App\Models\Madin;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\Madin;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
