@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\bukuinduk;
-use App\Models\DataHafalan;
-use App\Models\HafalanSantri;
-use App\Models\Mustahiq;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\bukuinduk;
+use App\Models\Muhafadzoh\DataHafalan;
+use App\Models\Muhafadzoh\HafalanSantri;
+use App\Models\Muhafadzoh\Mustahiq;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Placeholder;
@@ -31,7 +31,7 @@ class InputHafalan extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
     protected static ?string $navigationLabel = 'Input Hafalan';
-    protected static string $view = 'filament.pages.input-hafalan';
+    protected static string $view = 'muhafadzoh.filament.pages.input-hafalan';
     protected static ?string $navigationGroup = 'Laporan';
 
     public static function canAccess(): bool
@@ -203,7 +203,7 @@ class InputHafalan extends Page implements HasForms
                             ->icon('heroicon-o-book-open')
                             ->columnSpan(3)
                             ->schema([
-                                View::make('filament.components.hafalan-list')
+                                View::make('muhafadzoh.filament.components.hafalan-list')
                             ]),
 
                     ]),
@@ -360,23 +360,14 @@ class InputHafalan extends Page implements HasForms
         }
 
         
-        $existingClass = HafalanSantri::where('santri_id', $santriId)
-            ->where('tahun_ajaran_id', $tahunAjaran->id)
-            ->first();
-
-        $savedMkls = $existingClass ? $existingClass->mkls : $santri->mkls;
-        $savedTkt  = $existingClass ? $existingClass->tkt : $santri->tkt;
-        $savedKls  = $existingClass ? $existingClass->kls : $santri->kls;
-        $savedUnit = $existingClass ? $existingClass->unit : $santri->unit;
-
         HafalanSantri::create([
             'santri_id' => $santriId,
             'data_hafalan_id' => $dataHafalanId,
             'tahun_ajaran_id' => $tahunAjaran->id,
-            'mkls' => $savedMkls,
-            'tkt' => $savedTkt,
-            'kls' => $savedKls,
-            'unit' => $savedUnit,
+            'mkls' => $santri->mkls,
+            'tkt' => $santri->tkt,
+            'kls' => $santri->kls,
+            'unit' => $santri->unit,
         ]);
 
         $this->hafalanChecked[] = $dataHafalanId;
