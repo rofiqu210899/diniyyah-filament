@@ -5,7 +5,7 @@ namespace App\Filament\Pages;
 use App\Exports\RekapPertingkatanExport;
 use App\Exports\RekapPertingkatanSheet;
 use App\Exports\RekapMustahiqExport;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -22,7 +22,7 @@ class Rekapitulasi extends Page implements HasForms
     protected static ?string $navigationIcon = 'heroicon-o-document-arrow-down';
     protected static ?string $navigationLabel = 'Ahad Legi';
     protected static ?string $title = 'Rekapitulasi Ahad Legi';
-    protected static string $view = 'filament.pages.rekapitulasi';
+    protected static string $view = 'muhafadzoh.filament.pages.rekapitulasi';
     protected static ?string $navigationGroup = 'Laporan';
 
     public static function canAccess(): bool
@@ -96,7 +96,7 @@ class Rekapitulasi extends Page implements HasForms
                 if (!$tahunAjaranId) return null;
 
                 $previewData = $this->getPreviewData($tahunAjaranId);
-                return view('filament.pages.rekapitulasi-preview-modal', $previewData);
+                return view('muhafadzoh.filament.pages.rekapitulasi-preview-modal', $previewData);
             })
             ->modalSubmitActionLabel('Unduh Excel')
             ->modalCancelActionLabel('Tutup')
@@ -183,7 +183,7 @@ class Rekapitulasi extends Page implements HasForms
         $filename = "Rekap_Hafalan_Per_Mustahiq_{$jenjangName}_{$suffix}.xlsx";
 
         // Verify if there are mustahiqs for this tkt
-        $hasMustahiq = \App\Models\Mustahiq::where('tahun_ajaran_id', $tahunAjaranId)
+        $hasMustahiq = \App\Models\Muhafadzoh\Mustahiq::where('tahun_ajaran_id', $tahunAjaranId)
             ->where('tkt', $tktId)
             ->exists();
 
