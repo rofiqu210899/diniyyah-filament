@@ -3,8 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SettingSertifikatResource\Pages;
-use App\Models\SettingSertifikat;
-use App\Models\TahunAjaran;
+use App\Models\Muhafadzoh\SettingSertifikat;
+use App\Models\Muhafadzoh\TahunAjaran;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
