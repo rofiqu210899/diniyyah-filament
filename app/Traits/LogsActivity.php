@@ -2,7 +2,7 @@
 
 namespace App\Traits;
 
-use App\Models\ActivityLog;
+use App\Models\Muhafadzoh\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,6 +35,11 @@ trait LogsActivity
 
         if ($action === 'updated') {
             $changes = $model->getChanges();
+            $ignorecol = ['remember_token' => true, 'updated_at' => true];
+            $changesValid = array_diff_key($changes, $ignorecol);
+            if (empty($changesValid)) {
+                return;
+            }
             if (isset($changes['password'])) {
                 $changes['password'] = '******';
             }
